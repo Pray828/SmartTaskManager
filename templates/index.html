@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .task-done { text-decoration: line-through; opacity: 0.6; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-900">
+
+    <div class="max-w-5xl mx-auto px-4 py-12">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
+            <div>
+                <h1 class="text-4xl font-extrabold tracking-tight text-slate-900">Smart Tasks</h1>
+                <p class="text-slate-500 mt-2">Organize your workflow with priority-based tracking.</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pending</p>
+                    <p class="text-2xl font-bold text-indigo-600">{{ stats.pending }}</p>
+                </div>
+                <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-slate-200 text-center">
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">High Alert</p>
+                    <p class="text-2xl font-bold text-rose-500">{{ stats.high_priority }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Task Form -->
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 mb-12">
+            <form action="{{ url_for('add_task') }}" method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700">Task Title</label>
+                        <input type="text" name="title" required placeholder="What needs to be done?" 
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700">Due Date</label>
+                        <input type="date" name="due_date" 
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700">Priority</label>
+                        <select name="priority" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                            <option value="Low">Low Priority</option>
+                            <option value="Medium" selected>Medium Priority</option>
+                            <option value="High">High Priority</option>
+                        </select>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-sm font-semibold text-slate-700">Category</label>
+                        <select name="category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500 outline-none transition-all">
+                            <option value="General">General</option>
+                            <option value="Work">Work</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Study">Study</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-indigo-100 flex items-center justify-center gap-2">
+                            <i class="fas fa-plus text-sm"></i>
+                            Create Task
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Task List -->
+        <div class="space-y-4">
+            {% for task in tasks %}
+            <div class="group bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center justify-between hover:shadow-md transition-all">
+                <div class="flex items-center gap-6">
+                    <a href="{{ url_for('toggle_task', task_id=task.id) }}" 
+                       class="w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all 
+                              {% if task.completed %}bg-emerald-500 border-emerald-500 text-white{% else %}border-slate-200 hover:border-indigo-500 text-transparent hover:text-indigo-200{% endif %}">
+                        <i class="fas fa-check text-xs"></i>
+                    </a>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-800 {% if task.completed %}task-done{% endif %}">{{ task.title }}</h3>
+                        <div class="flex items-center gap-4 mt-1">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md 
+                                       {% if task.priority == 'High' %}bg-rose-100 text-rose-600{% elif task.priority == 'Medium' %}bg-amber-100 text-amber-600{% else %}bg-slate-100 text-slate-500{% endif %}">
+                                {{ task.priority }}
+                            </span>
+                            <span class="text-xs text-slate-400 flex items-center gap-1">
+                                <i class="far fa-folder"></i> {{ task.category }}
+                            </span>
+                            {% if task.due_date %}
+                            <span class="text-xs text-slate-400 flex items-center gap-1">
+                                <i class="far fa-calendar-alt"></i> {{ task.due_date.strftime('%b %d') }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <a href="{{ url_for('delete_task', task_id=task.id) }}" class="p-2 text-slate-300 hover:text-rose-500 transition-colors">
+                        <i class="far fa-trash-alt"></i>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-20 bg-slate-50 border-2 border-dashed border-slate-200 rounded-3xl">
+                <div class="bg-white w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-200 shadow-sm">
+                    <i class="fas fa-tasks text-2xl"></i>
+                </div>
+                <h3 class="text-slate-800 font-bold text-lg">Your list is clear</h3>
+                <p class="text-slate-500">Add a task above to get started with your day.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
