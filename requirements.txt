@@ -3,3 +3,4 @@ flask-sqlalchemy
 flask-migrate
 flask-mail
 python-dateutil
+gunicorn
